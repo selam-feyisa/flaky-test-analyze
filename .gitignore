@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+*.local
+server/data/
+.env
+.azure/
