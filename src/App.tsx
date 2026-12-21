@@ -462,6 +462,7 @@ function TestDetail({ test }: { test: TestAnalysis }) {
       <section className="next-steps" aria-label="What to do next">
         <h3>What to do next</h3>
         <p>{recommendationFor(test)}</p>
+        {test.failures > 0 && <p className="environment-hint"><InfoIcon /> Suspected cause: <strong>{test.suspectedCause.category}</strong>. {test.suspectedCause.evidence}</p>}
         <p className="environment-hint"><InfoIcon /> Environment pattern: {environmentPattern}{environmentPattern !== "No clear environment pattern" ? ". Check for environment-specific configuration or dependencies." : ""}</p>
       </section>
 

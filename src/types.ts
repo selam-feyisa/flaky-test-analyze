@@ -16,6 +16,21 @@ export interface FailurePattern {
   occurrences: number;
 }
 
+export type CauseCategory =
+  | "Timing / async"
+  | "Network / external service"
+  | "Randomness"
+  | "Concurrency / race condition"
+  | "Resource limits"
+  | "Environment-specific"
+  | "Unknown"
+  | "None";
+
+export interface SuspectedCause {
+  category: CauseCategory;
+  evidence: string;
+}
+
 export type Classification =
   | "Stable"
   | "Likely flaky"
@@ -38,5 +53,6 @@ export interface TestAnalysis {
   environments: Array<{ label: string; passed: number; failed: number }>;
   builds: Array<{ label: string; passed: number; failed: number }>;
   failurePatterns: FailurePattern[];
+  suspectedCause: SuspectedCause;
   explanation: string[];
 }

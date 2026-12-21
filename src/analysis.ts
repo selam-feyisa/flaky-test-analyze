@@ -1,3 +1,4 @@
+import { detectCause } from "./causes";
 import type {
   Classification,
   EvidenceStrength,
@@ -89,6 +90,8 @@ export function classifyTest(runs: TestRun[]): TestAnalysis {
     failurePatterns,
   );
 
+  const suspectedCause = detectCause(orderedRuns, environments);
+
   return {
     testName: orderedRuns[0]?.testName ?? "",
     runs: orderedRuns,
@@ -102,6 +105,7 @@ export function classifyTest(runs: TestRun[]): TestAnalysis {
     environments,
     builds,
     failurePatterns,
+    suspectedCause,
     explanation,
   };
 }
@@ -145,7 +149,13 @@ function groupFailurePatterns(runs: TestRun[]): FailurePattern[] {
       .map((line) => line.trim())
       .find(Boolean);
     if (!message) continue;
-    const signature = message.toLowerCase().replace(/\s+/g, " ");
+    // Numbers and memory addresses change on every run (e.g. "expected 9 to be < 7"),
+    // so they are replaced with "#" to group the same error together.
+    const signature = message
+      .toLowerCase()
+      .replace(/0x[0-9a-f]+/g, "#")
+      .replace(/\d+(\.\d+)?/g, "#")
+      .replace(/\s+/g, " ");
     const pattern = patterns.get(signature);
     if (pattern) {
       pattern.occurrences += 1;
