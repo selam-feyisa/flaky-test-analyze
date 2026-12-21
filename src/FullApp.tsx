@@ -1,5 +1,5 @@
 import { Component, createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { api, jsonBody, type Project, type User } from "./api";
 import { parseRunsCsv, serializeRunsCsv } from "./csv";
@@ -176,7 +176,7 @@ function ProjectLayout({ theme, setTheme }: { theme: string; setTheme: (value: s
     </motion.aside>
     <div className="workspace-main">
       <header className="workspace-topbar"><div className="breadcrumbs"><span>Workspace</span><b>/</b><strong>{data.project.name}</strong></div><div className="topbar-controls"><label className="project-switch"><span className="sr-only">Switch project</span><ProjectSwitcher selected={projectId} /></label><button className="theme-button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>{theme === "dark" ? "☀" : "☾"}</button><button className="top-user" onClick={logout} aria-label={`Sign out ${user?.email}`}>{user?.display_name.slice(0, 1).toUpperCase()}</button></div></header>
-      <AnimatePresence mode="wait" initial={false}><motion.main key={location.pathname} className="workspace-content" initial={{ opacity: 0, y: reduce ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -5 }} transition={{ duration: reduce ? .12 : .25, ease: "easeOut" }}><Outlet context={data.project} /></motion.main></AnimatePresence>
+      <motion.main key={location.pathname} className="workspace-content" initial={{ opacity: 0, y: reduce ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduce ? .12 : .25, ease: "easeOut" }}><Outlet context={data.project} /></motion.main>
     </div>
   </div>;
 }
