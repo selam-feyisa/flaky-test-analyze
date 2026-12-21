@@ -10,6 +10,7 @@ export const REPORT_COLUMNS = [
   "outcomeChanges",
   "topFailurePattern",
   "topEnvironment",
+  "suspectedCause",
   "recommendation",
 ] as const;
 
@@ -29,6 +30,7 @@ export function serializeAnalysisReport(analyses: TestAnalysis[]): string {
       test.outcomeChanges,
       test.failurePatterns.find((pattern) => pattern.occurrences >= 2)?.message ?? "",
       topEnvironmentFor(test),
+      test.suspectedCause.category,
       recommendationFor(test),
     ].map(escape).join(",")),
   ].join("\r\n");

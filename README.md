@@ -49,3 +49,21 @@ CSV import requires `testName,status`. Optional columns are `failureMessage`, `e
 npm test
 npm run build
 ```
+
+## Run tests many times (runner)
+
+```bash
+npm run demo:run          # runs demo-project 15 times -> demo-runs.xml
+```
+
+Then open the app and use **Import runs** with `demo-runs.xml`. To analyze your own vitest project:
+`node scripts/run-tests.mjs <projectDir> <runs> <output.xml>`.
+
+`demo-project/` has stable tests, one real defect and three deliberately flaky tests (randomness, timing, network).
+
+## Suspected cause
+
+For tests with failures, `src/causes.ts` looks at the failure messages (timeout, connection refused, race/deadlock,
+out of memory or disk, random/seed) and at the environment distribution, and shows a suspected cause.
+This is a hint for debugging, not proof. Failure signatures also ignore numbers, so "expected 9 to be less than 7"
+and "expected 4 to be less than 7" count as the same error.
