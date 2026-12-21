@@ -1,0 +1,31 @@
+name: Upload test results to FlakeWatch
+
+on:
+  workflow_run:
+    workflows: ["Tests"]
+    types: [completed]
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Download test artifact
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          workflow: tests.yml
+          run_id: ${{ github.event.workflow_run.id }}
+          name: junit-results
+          path: test-results
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Upload JUnit file
+        env:
+          FLAKEWATCH_URL: ${{ vars.FLAKEWATCH_URL }}
+          FLAKEWATCH_PROJECT_ID: ${{ vars.FLAKEWATCH_PROJECT_ID }}
+          FLAKEWATCH_TOKEN: ${{ secrets.FLAKEWATCH_TOKEN }}
+        run: node scripts/upload-junit.mjs test-results/junit.xml

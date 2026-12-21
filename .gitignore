@@ -1,7 +1,12 @@
 node_modules
 dist
+dist-server
 coverage
+playwright-report
+test-results
 *.local
 server/data/
 .env
+.env.*
+!.env.example
 .azure/

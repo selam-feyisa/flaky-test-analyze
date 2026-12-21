@@ -1,0 +1,30 @@
+services:
+  api:
+    build:
+      context: .
+      target: api
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DATABASE_PATH: /app/server/data/flakewatch.sqlite
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env before starting Docker Compose}
+    volumes:
+      - flakewatch-data:/app/server/data
+    expose:
+      - "3001"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - "8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  flakewatch-data:

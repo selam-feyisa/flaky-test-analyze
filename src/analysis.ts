@@ -22,7 +22,14 @@ import type {
  * Sample size labels describe observation count, not confidence or probability:
  * fewer than 5 = Small, 5–9 = Medium, 10+ = Large.
  */
-export function classifyTest(runs: TestRun[]): TestAnalysis {
+export interface ClassificationOptions {
+  minimumObservations?: number;
+  minimumRegressionStreak?: number;
+}
+
+export function classifyTest(runs: TestRun[], options: ClassificationOptions = {}): TestAnalysis {
+  const minimumObservations = options.minimumObservations ?? 3;
+  const minimumRegressionStreak = options.minimumRegressionStreak ?? 2;
   const orderedRuns = [...runs];
   const hasCompleteTimestamps = orderedRuns.every(
     (run): run is TestRun & { timestamp: string } =>
@@ -53,17 +60,17 @@ export function classifyTest(runs: TestRun[]): TestAnalysis {
   }
 
   let classification: Classification;
-  if (totalRuns < 3) {
+  if (totalRuns < minimumObservations) {
     classification = "Insufficient evidence";
   } else if (failures === 0) {
     classification = "Stable";
   } else if (
-    totalRuns >= 5 &&
+    totalRuns >= Math.max(5, minimumObservations) &&
     hasCompleteTimestamps &&
     outcomeChanges === 1 &&
     orderedRuns[0]?.status === "passed" &&
     orderedRuns[totalRuns - 1]?.status === "failed" &&
-    consecutiveFailures >= 2
+    consecutiveFailures >= minimumRegressionStreak
   ) {
     classification = "Possible regression";
   } else if (passes > 0) {
@@ -110,7 +117,7 @@ export function classifyTest(runs: TestRun[]): TestAnalysis {
   };
 }
 
-export function analyzeRuns(runs: TestRun[]): TestAnalysis[] {
+export function analyzeRuns(runs: TestRun[], options: ClassificationOptions = {}): TestAnalysis[] {
   const groups = new Map<string, TestRun[]>();
   for (const run of runs) {
     const key = run.testName.trim();
@@ -119,7 +126,7 @@ export function analyzeRuns(runs: TestRun[]): TestAnalysis[] {
     groups.set(key, group);
   }
   return [...groups.values()]
-    .map(classifyTest)
+    .map((testRuns) => classifyTest(testRuns, options))
     .sort((a, b) => a.testName.localeCompare(b.testName));
 }
 
