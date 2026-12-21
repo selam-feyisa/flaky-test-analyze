@@ -10,7 +10,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "demo:run": "node scripts/run-tests.mjs demo-project 15 demo-runs.xml"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.3.4",

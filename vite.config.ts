@@ -11,5 +11,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // demo-project contains deliberately flaky tests; run it with scripts/run-tests.mjs instead
+    exclude: ["demo-project/**", "node_modules/**", "dist/**"],
   },
 });
